@@ -139,6 +139,14 @@ input {
   animation-duration: 18s, 3.2s;
 }
 
+.viewscreen-landing .turning-fractal,
+.viewscreen-bill .turning-fractal {
+  --fractal-min: 0.52;
+  --fractal-max: 0.86;
+  filter: saturate(1.6) brightness(0.78) hue-rotate(302deg);
+  animation-duration: 24s, 5s;
+}
+
 .viewscreen-flirt .turning-fractal {
   --fractal-min: 0.58;
   --fractal-max: 0.92;
@@ -387,6 +395,102 @@ input {
   text-transform: uppercase;
 }
 
+.landing-panel,
+.bill-article {
+  position: absolute;
+  inset: clamp(24px, 4vw, 64px);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: clamp(18px, 3vw, 34px);
+  padding: clamp(22px, 4vw, 56px);
+  border: 1px solid rgba(111, 239, 255, 0.28);
+  border-radius: clamp(18px, 3vw, 34px);
+  color: #f8f0ff;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(111, 239, 255, 0.14), transparent 58%),
+    rgba(5, 0, 14, 0.74);
+  box-shadow:
+    inset 0 0 42px rgba(111, 239, 255, 0.08),
+    0 0 44px rgba(189, 54, 255, 0.18);
+  text-align: center;
+}
+
+.landing-panel h1,
+.bill-article h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(3rem, 8vw, 7rem);
+  line-height: 0.92;
+  letter-spacing: -0.07em;
+  text-shadow:
+    0 0 18px rgba(111, 239, 255, 0.42),
+    0 0 54px rgba(189, 54, 255, 0.34);
+}
+
+.landing-copy {
+  max-width: 720px;
+  margin: 0;
+  color: #dffcff;
+  font-size: clamp(1.05rem, 2vw, 1.45rem);
+  line-height: 1.35;
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.bill-article {
+  align-content: start;
+  justify-items: center;
+  overflow: auto;
+  text-align: left;
+}
+
+.bill-article h1 {
+  font-size: clamp(2.8rem, 6vw, 5.8rem);
+  text-align: center;
+}
+
+.bill-article p:not(.eyebrow) {
+  width: min(840px, 100%);
+  margin: 0;
+  color: #f4edff;
+  font-size: clamp(1rem, 1.55vw, 1.24rem);
+  line-height: 1.62;
+  text-shadow: 0 0 12px rgba(111, 239, 255, 0.14);
+}
+
+.bill-text {
+  display: grid;
+  gap: 18px;
+  width: min(920px, 100%);
+  padding-right: 8px;
+}
+
+.bill-text h2 {
+  margin: 32px 0 0;
+  color: #dffcff;
+  font-size: clamp(1.45rem, 2.4vw, 2.2rem);
+  letter-spacing: -0.02em;
+  text-align: left;
+  text-shadow:
+    0 0 14px rgba(111, 239, 255, 0.34),
+    0 0 28px rgba(189, 54, 255, 0.2);
+}
+
+.bill-text h2:first-child {
+  margin-top: 0;
+}
+
+.bill-text p {
+  text-align: left;
+}
+
 .viewscreen-ending .scene-copy {
   max-height: min(540px, 54svh);
   overflow: auto;
@@ -488,6 +592,7 @@ input {
 
 .choice-button,
 .enter-button,
+.landing-link,
 .submit-record {
   display: inline-flex;
   align-items: center;
@@ -525,12 +630,14 @@ input {
 
 .choice-button:hover,
 .enter-button:hover,
+.landing-link:hover,
 .submit-record:hover {
   transform: translateY(-1px);
 }
 
 .choice-button:focus-visible,
 .enter-button:focus-visible,
+.landing-link:focus-visible,
 .submit-record:focus-visible {
   outline: 3px solid rgba(255, 255, 255, 0.86);
   outline-offset: 3px;
@@ -728,6 +835,35 @@ input {
 
 .enter-button:disabled {
   cursor: default;
+}
+
+.landing-link {
+  padding: 16px 28px;
+  border-color: rgba(111, 239, 255, 0.68);
+  color: #f7feff;
+  background: rgba(4, 10, 24, 0.76);
+  box-shadow:
+    0 0 20px rgba(111, 239, 255, 0.2),
+    inset 0 0 22px rgba(209, 128, 255, 0.08);
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.landing-link.primary {
+  border-color: rgba(91, 236, 255, 0.88);
+  background: rgba(0, 82, 102, 0.62);
+}
+
+.landing-link.secondary {
+  border-color: rgba(209, 128, 255, 0.72);
+}
+
+.landing-link:hover {
+  background: rgba(10, 67, 87, 0.78);
+  box-shadow:
+    0 0 32px rgba(111, 239, 255, 0.34),
+    inset 0 0 28px rgba(209, 128, 255, 0.14);
 }
 
 @keyframes slow-spin {

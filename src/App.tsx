@@ -4,6 +4,8 @@ import './App.css';
 const FAIL_BLACKOUT_DELAY_MS = 1700;
 
 type Phase =
+  | 'landing'
+  | 'bill'
   | 'enter'
   | 'intro'
   | 'liar_response'
@@ -69,7 +71,7 @@ const renderGlyphText = (text: string) =>
     ),
   );
 
-const scenes: Record<Exclude<Phase, 'enter'>, Scene> = {
+const scenes: Record<Exclude<Phase, 'landing' | 'bill' | 'enter'>, Scene> = {
   intro: {
     eyebrow: 'unauthorized arrival',
     evaluatorImage: '/introductions.jpg.jpg',
@@ -359,11 +361,12 @@ const resolveEnding = (signals: SurveySignal[], intendedEnding: Phase): Phase =>
 };
 
 export default function App() {
-  const [phase, setPhase] = useState<Phase>('enter');
+  const [phase, setPhase] = useState<Phase>('landing');
   const [blackout, setBlackout] = useState(false);
   const [taskCount, setTaskCount] = useState(0);
   const [veilOpen, setVeilOpen] = useState(false);
   const [surveySignals, setSurveySignals] = useState<SurveySignal[]>([]);
+  const [billText, setBillText] = useState('');
 
   const isFailState = failPhases.has(phase);
 
@@ -376,9 +379,37 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [isFailState]);
 
+  useEffect(() => {
+    if (phase !== 'bill' || billText) {
+      return;
+    }
+
+    let active = true;
+
+    fetch('/bill-the-bad-farmer.txt')
+      .then((response) => response.text())
+      .then((text) => {
+        if (active) {
+          setBillText(text);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [billText, phase]);
+
   const activateChamber = () => {
     setVeilOpen(true);
     window.setTimeout(() => setPhase('intro'), 850);
+  };
+
+  const startSurvey = () => {
+    setPhase('enter');
+    setBlackout(false);
+    setTaskCount(0);
+    setVeilOpen(false);
+    setSurveySignals([]);
   };
 
   const goToPhase = (nextPhase: Phase, signal?: SurveySignal) => {
@@ -399,6 +430,79 @@ export default function App() {
 
   if (blackout && isFailState) {
     return <main className="blackout-screen" aria-label="Black screen" />;
+  }
+
+  if (phase === 'landing') {
+    return (
+      <main className="esoteric-page page-landing">
+        <video autoPlay loop muted playsInline className="ambient-video">
+          <source src="/ambient-loop.mp4.mp4" type="video/mp4" />
+        </video>
+
+        <section className="viewscreen viewscreen-landing" aria-label="Landing page">
+          <img src="/turning.jpg.jpg" alt="" className="turning-fractal" aria-hidden="true" />
+          <img src="/fractal-frame.png" alt="" className="fractal-frame" aria-hidden="true" />
+
+          <div className="landing-panel">
+            <p className="eyebrow">choose your aperture</p>
+            <h1>Multiorder Effects</h1>
+            <p className="landing-copy">Two doors are awake. One asks questions. One tells you about Bill.</p>
+
+            <div className="landing-actions">
+              <button className="landing-link primary" onClick={startSurvey}>
+                Take Survey
+              </button>
+              <button className="landing-link secondary" onClick={() => setPhase('bill')}>
+                Read about Bill the Bad Farmer
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  if (phase === 'bill') {
+    const billSections = billText
+      .split(/\n{2,}/)
+      .map((section) => section.trim())
+      .filter(Boolean);
+
+    return (
+      <main className="esoteric-page page-bill">
+        <video autoPlay loop muted playsInline className="ambient-video">
+          <source src="/ambient-loop.mp4.mp4" type="video/mp4" />
+        </video>
+
+        <section className="viewscreen viewscreen-bill" aria-label="Bill the Bad Farmer">
+          <img src="/turning.jpg.jpg" alt="" className="turning-fractal" aria-hidden="true" />
+          <img src="/fractal-frame.png" alt="" className="fractal-frame" aria-hidden="true" />
+
+          <article className="bill-article">
+            <p className="eyebrow">field report</p>
+            <h1>Bill the Bad Farmer</h1>
+
+            <div className="bill-text">
+              {billSections.length > 0 ? (
+                billSections.map((section, index) =>
+                  section.startsWith('Chapter ') || section === 'The End' ? (
+                    <h2 key={`${section}-${index}`}>{section}</h2>
+                  ) : (
+                    <p key={`${section.slice(0, 24)}-${index}`}>{section}</p>
+                  ),
+                )
+              ) : (
+                <p>Loading Bill&apos;s account...</p>
+              )}
+            </div>
+
+            <button className="landing-link secondary" onClick={() => setPhase('landing')}>
+              Return to Landing
+            </button>
+          </article>
+        </section>
+      </main>
+    );
   }
 
   if (phase === 'enter') {
