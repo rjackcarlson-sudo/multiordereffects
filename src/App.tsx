@@ -4,6 +4,8 @@ import './App.css';
 const FAIL_BLACKOUT_DELAY_MS = 1700;
 
 type Phase =
+  | 'landing'
+  | 'bill'
   | 'enter'
   | 'intro'
   | 'liar_response'
@@ -69,7 +71,7 @@ const renderGlyphText = (text: string) =>
     ),
   );
 
-const scenes: Record<Exclude<Phase, 'enter'>, Scene> = {
+const scenes: Record<Exclude<Phase, 'landing' | 'bill' | 'enter'>, Scene> = {
   intro: {
     eyebrow: 'unauthorized arrival',
     evaluatorImage: '/introductions.jpg.jpg',
@@ -359,7 +361,7 @@ const resolveEnding = (signals: SurveySignal[], intendedEnding: Phase): Phase =>
 };
 
 export default function App() {
-  const [phase, setPhase] = useState<Phase>('enter');
+  const [phase, setPhase] = useState<Phase>('landing');
   const [blackout, setBlackout] = useState(false);
   const [taskCount, setTaskCount] = useState(0);
   const [veilOpen, setVeilOpen] = useState(false);
@@ -381,6 +383,14 @@ export default function App() {
     window.setTimeout(() => setPhase('intro'), 850);
   };
 
+  const startSurvey = () => {
+    setPhase('enter');
+    setBlackout(false);
+    setTaskCount(0);
+    setVeilOpen(false);
+    setSurveySignals([]);
+  };
+
   const goToPhase = (nextPhase: Phase, signal?: SurveySignal) => {
     const nextSignals = signal ? [...surveySignals, signal] : surveySignals;
     const resolvedPhase = endingPhases.has(nextPhase) ? resolveEnding(nextSignals, nextPhase) : nextPhase;
@@ -399,6 +409,73 @@ export default function App() {
 
   if (blackout && isFailState) {
     return <main className="blackout-screen" aria-label="Black screen" />;
+  }
+
+  if (phase === 'landing') {
+    return (
+      <main className="esoteric-page page-landing">
+        <video autoPlay loop muted playsInline className="ambient-video">
+          <source src="/ambient-loop.mp4.mp4" type="video/mp4" />
+        </video>
+
+        <section className="viewscreen viewscreen-landing" aria-label="Landing page">
+          <img src="/turning.jpg.jpg" alt="" className="turning-fractal" aria-hidden="true" />
+          <img src="/fractal-frame.png" alt="" className="fractal-frame" aria-hidden="true" />
+
+          <div className="landing-panel">
+            <p className="eyebrow">choose your aperture</p>
+            <h1>Multiorder Effects</h1>
+            <p className="landing-copy">Two doors are awake. One asks questions. One tells you about Bill.</p>
+
+            <div className="landing-actions">
+              <button className="landing-link primary" onClick={startSurvey}>
+                Take Survey
+              </button>
+              <button className="landing-link secondary" onClick={() => setPhase('bill')}>
+                Read about Bill the Bad Farmer
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  if (phase === 'bill') {
+    return (
+      <main className="esoteric-page page-bill">
+        <video autoPlay loop muted playsInline className="ambient-video">
+          <source src="/ambient-loop.mp4.mp4" type="video/mp4" />
+        </video>
+
+        <section className="viewscreen viewscreen-bill" aria-label="Bill the Bad Farmer">
+          <img src="/turning.jpg.jpg" alt="" className="turning-fractal" aria-hidden="true" />
+          <img src="/fractal-frame.png" alt="" className="fractal-frame" aria-hidden="true" />
+
+          <article className="bill-article">
+            <p className="eyebrow">field report</p>
+            <h1>Bill the Bad Farmer</h1>
+            <p>
+              Bill was not bad because the crops failed. Crops fail all the time. Bill was bad because he
+              kept planting things after they had already answered him.
+            </p>
+            <p>
+              Every season he drew straight rows through crooked soil and called it discipline. Every
+              harvest he blamed the weather, the seed, the moon, the insects, and once, briefly, a very
+              patient scarecrow.
+            </p>
+            <p>
+              The field remembers him as a man who wanted fruit without listening to roots. That is why
+              nothing grows there now except instructions.
+            </p>
+
+            <button className="landing-link secondary" onClick={() => setPhase('landing')}>
+              Return to Landing
+            </button>
+          </article>
+        </section>
+      </main>
+    );
   }
 
   if (phase === 'enter') {
