@@ -366,6 +366,7 @@ export default function App() {
   const [taskCount, setTaskCount] = useState(0);
   const [veilOpen, setVeilOpen] = useState(false);
   const [surveySignals, setSurveySignals] = useState<SurveySignal[]>([]);
+  const [billText, setBillText] = useState('');
 
   const isFailState = failPhases.has(phase);
 
@@ -377,6 +378,26 @@ export default function App() {
     const timer = setTimeout(() => setBlackout(true), FAIL_BLACKOUT_DELAY_MS);
     return () => clearTimeout(timer);
   }, [isFailState]);
+
+  useEffect(() => {
+    if (phase !== 'bill' || billText) {
+      return;
+    }
+
+    let active = true;
+
+    fetch('/bill-the-bad-farmer.txt')
+      .then((response) => response.text())
+      .then((text) => {
+        if (active) {
+          setBillText(text);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [billText, phase]);
 
   const activateChamber = () => {
     setVeilOpen(true);
@@ -442,6 +463,11 @@ export default function App() {
   }
 
   if (phase === 'bill') {
+    const billSections = billText
+      .split(/\n{2,}/)
+      .map((section) => section.trim())
+      .filter(Boolean);
+
     return (
       <main className="esoteric-page page-bill">
         <video autoPlay loop muted playsInline className="ambient-video">
@@ -455,19 +481,20 @@ export default function App() {
           <article className="bill-article">
             <p className="eyebrow">field report</p>
             <h1>Bill the Bad Farmer</h1>
-            <p>
-              Bill was not bad because the crops failed. Crops fail all the time. Bill was bad because he
-              kept planting things after they had already answered him.
-            </p>
-            <p>
-              Every season he drew straight rows through crooked soil and called it discipline. Every
-              harvest he blamed the weather, the seed, the moon, the insects, and once, briefly, a very
-              patient scarecrow.
-            </p>
-            <p>
-              The field remembers him as a man who wanted fruit without listening to roots. That is why
-              nothing grows there now except instructions.
-            </p>
+
+            <div className="bill-text">
+              {billSections.length > 0 ? (
+                billSections.map((section, index) =>
+                  section.startsWith('Chapter ') || section === 'The End' ? (
+                    <h2 key={`${section}-${index}`}>{section}</h2>
+                  ) : (
+                    <p key={`${section.slice(0, 24)}-${index}`}>{section}</p>
+                  ),
+                )
+              ) : (
+                <p>Loading Bill&apos;s account...</p>
+              )}
+            </div>
 
             <button className="landing-link secondary" onClick={() => setPhase('landing')}>
               Return to Landing

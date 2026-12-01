@@ -465,6 +465,32 @@ input {
   text-shadow: 0 0 12px rgba(111, 239, 255, 0.14);
 }
 
+.bill-text {
+  display: grid;
+  gap: 18px;
+  width: min(920px, 100%);
+  padding-right: 8px;
+}
+
+.bill-text h2 {
+  margin: 32px 0 0;
+  color: #dffcff;
+  font-size: clamp(1.45rem, 2.4vw, 2.2rem);
+  letter-spacing: -0.02em;
+  text-align: left;
+  text-shadow:
+    0 0 14px rgba(111, 239, 255, 0.34),
+    0 0 28px rgba(189, 54, 255, 0.2);
+}
+
+.bill-text h2:first-child {
+  margin-top: 0;
+}
+
+.bill-text p {
+  text-align: left;
+}
+
 .viewscreen-ending .scene-copy {
   max-height: min(540px, 54svh);
   overflow: auto;
