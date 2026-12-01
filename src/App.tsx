@@ -434,29 +434,18 @@ export default function App() {
 
   if (phase === 'landing') {
     return (
-      <main className="esoteric-page page-landing">
-        <video autoPlay loop muted playsInline className="ambient-video">
-          <source src="/ambient-loop.mp4.mp4" type="video/mp4" />
-        </video>
+      <main className="landing-page">
+        <section className="landing-card" aria-label="Landing page">
+          <h1>Hello, this stuff is a manifestation of boredom and the resulting curiosity.</h1>
 
-        <section className="viewscreen viewscreen-landing" aria-label="Landing page">
-          <img src="/turning.jpg.jpg" alt="" className="turning-fractal" aria-hidden="true" />
-          <img src="/fractal-frame.png" alt="" className="fractal-frame" aria-hidden="true" />
-
-          <div className="landing-panel">
-            <p className="eyebrow">choose your aperture</p>
-            <h1>Multiorder Effects</h1>
-            <p className="landing-copy">Two doors are awake. One asks questions. One tells you about Bill.</p>
-
-            <div className="landing-actions">
-              <button className="landing-link primary" onClick={startSurvey}>
-                Take Survey
-              </button>
-              <button className="landing-link secondary" onClick={() => setPhase('bill')}>
-                Read about Bill the Bad Farmer
-              </button>
-            </div>
-          </div>
+          <nav className="landing-options" aria-label="Site sections">
+            <button className="plain-link-button" onClick={startSurvey}>
+              Survey
+            </button>
+            <button className="plain-link-button" onClick={() => setPhase('bill')}>
+              Bill the Bad Farmer
+            </button>
+          </nav>
         </section>
       </main>
     );
@@ -469,38 +458,32 @@ export default function App() {
       .filter(Boolean);
 
     return (
-      <main className="esoteric-page page-bill">
-        <video autoPlay loop muted playsInline className="ambient-video">
-          <source src="/ambient-loop.mp4.mp4" type="video/mp4" />
-        </video>
+      <main className="bill-page">
+        <article className="bill-article">
+          <button className="bill-back-link" onClick={() => setPhase('landing')}>
+            Back
+          </button>
 
-        <section className="viewscreen viewscreen-bill" aria-label="Bill the Bad Farmer">
-          <img src="/turning.jpg.jpg" alt="" className="turning-fractal" aria-hidden="true" />
-          <img src="/fractal-frame.png" alt="" className="fractal-frame" aria-hidden="true" />
+          <h1>Bill the Bad Farmer</h1>
 
-          <article className="bill-article">
-            <p className="eyebrow">field report</p>
-            <h1>Bill the Bad Farmer</h1>
+          <div className="bill-text">
+            {billSections.length > 0 ? (
+              billSections.map((section, index) =>
+                section.startsWith('Chapter ') || section === 'The End' ? (
+                  <h2 key={`${section}-${index}`}>{section}</h2>
+                ) : (
+                  <p key={`${section.slice(0, 24)}-${index}`}>{section}</p>
+                ),
+              )
+            ) : (
+              <p>Loading Bill&apos;s account...</p>
+            )}
+          </div>
 
-            <div className="bill-text">
-              {billSections.length > 0 ? (
-                billSections.map((section, index) =>
-                  section.startsWith('Chapter ') || section === 'The End' ? (
-                    <h2 key={`${section}-${index}`}>{section}</h2>
-                  ) : (
-                    <p key={`${section.slice(0, 24)}-${index}`}>{section}</p>
-                  ),
-                )
-              ) : (
-                <p>Loading Bill&apos;s account...</p>
-              )}
-            </div>
-
-            <button className="landing-link secondary" onClick={() => setPhase('landing')}>
-              Return to Landing
-            </button>
-          </article>
-        </section>
+          <button className="bill-back-link bottom" onClick={() => setPhase('landing')}>
+            Back
+          </button>
+        </article>
       </main>
     );
   }
